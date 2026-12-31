@@ -1,5 +1,5 @@
 # Claude often saves its work on a branch named claude/something. If that branch
-# only touches entries and settings, and passes the check, this adds it to main
+# only touches entries, settings and privacy cues, and passes the check, this adds it to main
 # and publishes. Anything else waits for you to review it.
 name: Accept entry
 on:
@@ -33,8 +33,8 @@ jobs:
           files=$(git -c core.quotePath=false diff --name-only --no-renames "HEAD...FETCH_HEAD")
           if [ -z "$files" ]; then
             echo "Nothing new."
-          elif echo "$files" | grep -qvE '^(entries/|journal\.toml$)'; then
-            echo "::notice::This branch changes more than entries and settings, so it needs your review. Open a pull request to add it."
+          elif echo "$files" | grep -qvE '^(entries/|journal\.toml$|privacy-cues\.md$)'; then
+            echo "::notice::This branch changes more than entries, settings and privacy cues, so it needs your review. Open a pull request to add it."
           else
             echo "go=true" >> "$GITHUB_OUTPUT"
           fi
