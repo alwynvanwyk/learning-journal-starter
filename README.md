@@ -28,13 +28,16 @@ Everything here is public, and copies can survive after you delete something. Wr
 
 An automatic check looks for slips such as passwords, email addresses and phone numbers. It can't recognise confidential information, so **you are the real check**. Read every entry before you say yes.
 
-You can also give it a private list of words to stop, such as an employer's name. Go to **Settings > Secrets and variables > Actions**, and add a secret called `BLOCKED_WORDS` with the words separated by commas. This list is only checked after an entry reaches GitHub, so it keeps a word off the website but not out of the repository's history.
+Claude also compares each draft with [privacy-cues.md](privacy-cues.md), a list of signs that something may be confidential. When you take something out, Claude suggests a new sign for the list, so it improves as you use it. The list is public, so it only ever describes things in general words.
+
+You can also give the check a private list of words to stop, such as an employer's name. Go to **Settings > Secrets and variables > Actions**, and add a secret called `BLOCKED_WORDS` with the words separated by commas. This list is only checked after an entry reaches GitHub, so it keeps a word off the website but not out of the repository's history.
 
 ## What's inside
 | Where | What |
 |---|---|
 | `entries/` | Your entries, one file each |
 | `journal.toml` | Your name, introduction, colour and links |
+| `privacy-cues.md` | Signs of confidential information, which grow over time |
 | `CLAUDE.md` | The instructions Claude follows |
 | `tools/`, `.github/` | The check, the website builder and the automation |
 

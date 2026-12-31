@@ -20,14 +20,24 @@ SECRETS = {
     "an email address": r"\b[\w.+-]+@(?!example\.(?:com|org|net)\b)[\w-]+(?:\.[\w-]+)+\b",
     "a phone number": r"(?<![\w.])\+\d[\d ()-]{8,}\d\b",
 }
+CUES = ROOT / "privacy-cues.md"
 IMAGES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 MAX_IMAGE = 1_000_000
+
+
+def phrases():
+    """The phrases listed under "Words and phrases" in privacy-cues.md."""
+    if not CUES.is_file():
+        return []
+    section = CUES.read_text(encoding="utf-8").partition("## Words and phrases")[2].partition("\n## ")[0]
+    return [line[2:].strip() for line in section.splitlines() if line[:2] == "- " and line[2:].strip()]
 
 
 def main():
     problems, notes = [], []
     # Optional private list, kept as a GitHub secret. A match is never printed.
     blocked = [w.strip() for w in os.environ.get("BLOCKED_WORDS", "").split(",") if w.strip()]
+    cues = phrases()
     tomorrow = datetime.date.today() + datetime.timedelta(days=1)
     for path in sorted(ENTRIES.rglob("*")):
         if path.is_dir() or path.name == ".gitkeep":
@@ -42,6 +52,9 @@ def main():
             continue
         text = path.read_text(encoding="utf-8")
         for number, line in enumerate(text.splitlines(), 1):
+            for cue in cues:
+                if re.search(rf"(?<!\w){re.escape(cue)}(?!\w)", line, re.I):
+                    notes.append(f'{name}, line {number}: "{cue}" can be a sign of confidential information. Look again.')
             for what, pattern in SECRETS.items():
                 if re.search(pattern, line):
                     problems.append(f"{name}, line {number}: this looks like {what}.")
