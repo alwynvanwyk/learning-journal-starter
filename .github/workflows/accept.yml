@@ -1,0 +1,51 @@
+# Claude often saves its work on a branch named claude/something. If that branch
+# only touches entries and settings, and passes the check, this adds it to main
+# and publishes. Anything else waits for you to review it.
+name: Accept entry
+on:
+  push:
+    branches: ["claude/**"]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: accept
+  cancel-in-progress: false
+jobs:
+  accept:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: See what changed
+        id: changes
+        run: |
+          git fetch --quiet origin "refs/heads/$BRANCH"
+          git rev-parse FETCH_HEAD > "$RUNNER_TEMP/head"
+          files=$(git -c core.quotePath=false diff --name-only --no-renames "HEAD...FETCH_HEAD")
+          if [ -z "$files" ]; then
+            echo "Nothing new."
+          elif echo "$files" | grep -qvE '^(entries/|journal\.toml$)'; then
+            echo "::notice::This branch changes more than entries and settings, so it needs your review. Open a pull request to add it."
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check and add to main
+        if: steps.changes.outputs.go == 'true'
+        env:
+          BLOCKED_WORDS: ${{ secrets.BLOCKED_WORDS }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-edit "$(cat "$RUNNER_TEMP/head")"
+          python tools/check.py
+          git push origin HEAD:main
+          gh workflow run publish.yml --ref main

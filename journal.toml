@@ -1,0 +1,21 @@
+# Your journal's settings. Claude fills these in when you ask it to set up your journal.
+name = "Your Name"
+intro = "What I am learning, one short entry at a time."
+
+# Header colour: blue, green, copper, plum or slate.
+colour = "blue"
+
+# Optional links, such as your GitHub or LinkedIn page.
+[links]
+# GitHub = "https://github.com/your-username"
+
+[site]
+# Shown at the bottom of every page. Edit it if it isn't true for you.
+footer = "I write these entries with help from Claude and check each one before it goes up."
+# Only needed if you buy your own web address, for example "https://example.org/".
+url = ""
+
+[git]
+# Puts your entries on your own GitHub activity graph.
+# Format: "Your Name <ID+username@users.noreply.github.com>"
+author = ""
